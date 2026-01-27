@@ -123,7 +123,10 @@
       <input type="text" id="taskInput" placeholder="Enter a new task..." />
       <button onclick="addTask()">Add</button>
     </div>
-
+<div style="margin-top: 15px;">
+  <input type="time" id="notifyTime">
+  <button onclick="setReminder()">Set Reminder 🔔</button>
+</div>
     <ul id="taskList"></ul>
 
     <div class="footer">Simple To-Do App</div>
@@ -171,6 +174,50 @@
     taskInput.addEventListener("keypress", function (e) {
       if (e.key === "Enter") addTask();
     });
+    function setReminder() {
+  const period = document.getElementById("period").value;
+  const hourInput = document.getElementById("hour").value;
+
+  if (!period || !hourInput) {
+    alert("Choose when I should remind you about the task ⏰");
+    return;
+  }
+
+  Notification.requestPermission().then(permission => {
+    if (permission !== "granted") {
+      alert("I can’t remind you without permission 🥲");
+      return;
+    }
+
+    let hour = parseInt(hourInput);
+
+    // Convert to 24-hour format
+    if (period === "afternoon" || period === "evening") {
+      if (hour < 12) hour += 12;
+    } else if (period === "night" && hour === 12) {
+      hour = 0;
+    }
+
+    const now = new Date();
+    const remindTime = new Date();
+    remindTime.setHours(hour, 0, 0);
+
+    let delay = remindTime - now;
+
+    if (delay < 0) {
+      alert("That time already passed 😭 Pick another time");
+      return;
+    }
+
+    setTimeout(() => {
+      new Notification("📝 Task Reminder", {
+        body: "Hey 💖 Don’t forget to complete your task!",
+      });
+    }, delay);
+
+    alert("Got it! I’ll remind you to do your task ✨");
+  });
+} 
   </script>
 </body>
 </html>
